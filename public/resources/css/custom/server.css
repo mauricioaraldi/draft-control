@@ -80,13 +80,16 @@ select {
   right: 0;
 }
 
-#tournament-table-menu-btn {
-  justify-self: flex-start;
-}
-
 #buttons button,
 #buttons .button {
   margin: 0.2em;
+}
+
+.counter-qrcode {
+  display: block;
+  image-rendering: pixelated;
+  margin: 0 auto 1rem;
+  max-width: 100%;
 }
 
 #toggle-voice[aria-pressed='false'] {

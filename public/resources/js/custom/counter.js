@@ -353,7 +353,7 @@
     }
 
     /**
-     * Populates the player's select
+     * Populates the player's select, keeping the players already selected
      *
      * @public
      * @author mauricio.araldi
@@ -362,14 +362,16 @@
      * @param {{[key: string]: {id: string}}} players Players of the draft, keyed by player ID
      */
     function drawPlayers(players) {
-      const selects = document.querySelectorAll('select');
+      document.querySelectorAll('select').forEach((select) => {
+        const selectedPlayer = select.value;
 
-      selects.forEach((select) => select.replaceChildren());
+        select.replaceChildren(
+          ...Object.values(players).map((player) => new Option(player.id, player.id))
+        );
 
-      Object.values(players).forEach((player) => {
-        selects.forEach((select) => {
-          select.append(new Option(player.id, player.id));
-        });
+        if (Object.hasOwn(players, selectedPlayer)) {
+          select.value = selectedPlayer;
+        }
       });
     }
 

@@ -6,6 +6,7 @@
     <title>Draft Control 0.10.0</title>
     <!-- Socket.IO -->
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/vendor/qrcode/qrcode.js"></script>
 
     <!-- JS custom -->
     <script src="resources/js/custom/app.js"></script>
@@ -86,19 +87,12 @@
     </div>
 
     <div id="buttons">
-      <button
-        id="tournament-table-menu-btn"
-        type="button"
-        class="button"
-        data-page="tournament-table"
-        href="#"
-      >
-        Menu
-      </button>
       <a id="open-counter" class="button hidden" href="/" target="_blank">Open counter</a>
+      <button id="counter-qrcode" type="button" class="button hidden">Counter QR-Code</button>
       <button id="toggle-voice" type="button" class="button hidden" aria-pressed="true">
         Voice on
       </button>
+      <button id="build-tables" type="button" class="button hidden">Build tables</button>
       <button id="home" type="button" class="button" href="#">Home</button>
     </div>
 

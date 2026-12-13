@@ -167,8 +167,14 @@
        * @since 0.10.0
        */
       document.querySelector('#toggle-voice').addEventListener('click', (ev) => {
-        App.Utils.setVoiceEnabled(!App.Utils.isVoiceEnabled());
+        const isEnabled = !App.Utils.isVoiceEnabled();
+
+        App.Utils.setVoiceEnabled(isEnabled);
         drawVoiceToggle();
+
+        if (isEnabled) {
+          App.Utils.checkVoices();
+        }
       });
 
       drawVoiceToggle();
@@ -278,14 +284,7 @@
        * @since 0.5.0
        */
       document.querySelector('#restart-timer').addEventListener('click', (ev) => {
-        const alarmClockSound = document.querySelector('#alarm-clock-sound');
-
-        document.body.classList.remove('alarm-playing');
-        stopAlarmStreaks();
-        alarmClockSound.pause();
-        alarmClockSound.currentTime = 0;
-
-        clearInterval(decreaser);
+        stopTimer();
 
         changeScreen('startTimer');
 
@@ -309,6 +308,28 @@
         if (App.Data.values.roundsLeft === 0) {
           document.dispatchEvent(new CustomEvent('draft-timer-finished'));
         }
+      });
+
+      /**
+       * Shows the QR-Code that takes the reader to the counter of this draft
+       *
+       * @author mauricio.araldi
+       * @since 0.10.0
+       */
+      document.querySelector('#counter-qrcode').addEventListener('click', (ev) => {
+        showCounterQrCode();
+      });
+
+      /**
+       * Upon clicking Build tables from the draft timer
+       *
+       * @author mauricio.araldi
+       * @since 0.10.0
+       */
+      document.querySelector('#build-tables').addEventListener('click', (ev) => {
+        stopTimer();
+        changeScreen('table');
+        App.Sockets.Server.getTournamentTable();
       });
 
       /**
@@ -368,6 +389,33 @@
       const draftId = new URLSearchParams(location.search).get('id');
 
       document.querySelector('#open-counter').href = `/?id=${encodeURIComponent(draftId)}`;
+    }
+
+    /**
+     * Opens a dialog with a QR-Code pointing to the counter of this draft
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     */
+    function showCounterQrCode() {
+      const counterUrl = document.querySelector('#open-counter').href;
+      const code = qrcode(0, 'M');
+      const image = document.createElement('img');
+
+      code.addData(counterUrl);
+      code.make();
+
+      image.className = 'counter-qrcode';
+      image.src = code.createDataURL(8, 2);
+      image.alt = `QR-Code for ${counterUrl}`;
+
+      App.Utils.dialogPopup(
+        'confirmation',
+        'Scan to open the counter',
+        [{ label: 'Close' }],
+        image
+      );
     }
 
     /**
@@ -457,6 +505,8 @@
       document.querySelector('#buttons > #load')?.classList.add('hidden');
       document.querySelector('#open-counter').classList.add('hidden');
       document.querySelector('#toggle-voice').classList.add('hidden');
+      document.querySelector('#counter-qrcode').classList.add('hidden');
+      document.querySelector('#build-tables').classList.add('hidden');
 
       document.querySelector('#draft-name').classList.add('hidden');
 
@@ -490,6 +540,7 @@
 
         case 'table': {
           document.querySelector('#open-counter').classList.remove('hidden');
+          document.querySelector('#counter-qrcode').classList.remove('hidden');
           document.querySelector('#toggle-voice').classList.remove('hidden');
           document.querySelector('#buttons').classList.remove('hidden');
           document.querySelector('#buttons > #load')?.classList.remove('hidden');
@@ -535,6 +586,31 @@
           break;
         }
       }
+
+      if (document.querySelector('#draft-timer').classList.contains('hidden')) {
+        return;
+      }
+
+      document.querySelector('#buttons').classList.remove('hidden');
+      document.querySelector('#build-tables').classList.remove('hidden');
+    }
+
+    /**
+     * Stops the running draft timer and any alarm being played
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     */
+    function stopTimer() {
+      const alarmClockSound = document.querySelector('#alarm-clock-sound');
+
+      document.body.classList.remove('alarm-playing');
+      stopAlarmStreaks();
+      alarmClockSound.pause();
+      alarmClockSound.currentTime = 0;
+
+      clearInterval(decreaser);
     }
 
     /**
@@ -652,8 +728,8 @@
     }
 
     /**
-     * Speaks the matches and games won between two versions of the tournament. When a match
-     * also closes a game (best-of-three), only the game is announced
+     * Speaks the matches and games won between two versions of the tournament. When a game
+     * (best-of-three) is closed between two players, only its winner is announced
      *
      * @public
      * @author mauricio.araldi
@@ -669,21 +745,55 @@
         return;
       }
 
-      Object.entries(current).forEach(([winner, results]) => {
-        Object.entries(results).forEach(([loser, result]) => {
-          const matchesWon = Number(result.matchesWon);
-          const previousMatchesWon = Number(previous[winner]?.[loser]?.matchesWon ?? 0);
-
-          if (matchesWon <= previousMatchesWon) {
+      Object.entries(current).forEach(([playerId, results]) => {
+        Object.keys(results).forEach((opponentId) => {
+          // Each pair of players appears twice in the tournament, so handle it only once
+          if (playerId > opponentId) {
             return;
           }
 
-          const isGameWon = Math.trunc(matchesWon / 2) > Math.trunc(previousMatchesWon / 2);
-          const phrases = isGameWon ? App.Config.gameWonPhrases : App.Config.matchWonPhrases;
+          const wins = [
+            pairResultChange(previous, current, playerId, opponentId),
+            pairResultChange(previous, current, opponentId, playerId),
+          ].filter((change) => change.matchesGained > 0);
+          const gameWins = wins.filter((change) => change.isGameWon);
 
-          App.Utils.speak(App.Utils.randomPhrase(phrases, { winner, loser }));
+          (gameWins.length > 0 ? gameWins : wins).forEach(({ winner, loser, isGameWon }) => {
+            const phrases = isGameWon ? App.Config.gameWonPhrases : App.Config.matchWonPhrases;
+
+            App.Utils.speak(App.Utils.randomPhrase(phrases, { winner, loser }));
+          });
         });
       });
+    }
+
+    /**
+     * Tells how the matches won by a player against an opponent changed between two versions
+     * of the tournament
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     *
+     * @param {{[playerId: string]: {[oppId: string]: {matchesWon: number}}}} previous Tournament
+     * before the change
+     * @param {{[playerId: string]: {[oppId: string]: {matchesWon: number}}}} current Tournament
+     * after the change
+     * @param {string} winner ID of the player whose matches are checked
+     * @param {string} loser ID of the opponent
+     * @returns {{winner: string, loser: string, matchesGained: number, isGameWon: boolean}} The
+     * change of the player against the opponent
+     */
+    function pairResultChange(previous, current, winner, loser) {
+      const matchesWon = Number(current[winner]?.[loser]?.matchesWon ?? 0);
+      const previousMatchesWon = Number(previous[winner]?.[loser]?.matchesWon ?? 0);
+
+      return {
+        winner,
+        loser,
+        matchesGained: matchesWon - previousMatchesWon,
+        isGameWon: Math.trunc(matchesWon / 2) > Math.trunc(previousMatchesWon / 2),
+      };
     }
 
     /**

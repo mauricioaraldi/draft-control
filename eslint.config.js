@@ -45,6 +45,7 @@ export default defineConfig([
       globals: {
         ...globals.browser,
         io: 'readonly',
+        qrcode: 'readonly',
         App: 'writable',
       },
     },
