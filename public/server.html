@@ -10,6 +10,8 @@
 
     <!-- JS custom -->
     <script src="resources/js/custom/app.js"></script>
+    <script src="resources/js/custom/effects.js"></script>
+    <script src="resources/js/custom/podium.js"></script>
     <script src="resources/js/custom/serverSocket.js"></script>
     <script src="resources/js/custom/server.js"></script>
 
@@ -18,6 +20,8 @@
     <link href="/vendor/normalize/normalize.css" rel="stylesheet" />
     <link href="resources/css/custom/index.css" rel="stylesheet" />
     <link href="resources/css/custom/server.css" rel="stylesheet" />
+    <link href="resources/css/custom/effects.css" rel="stylesheet" />
+    <link href="resources/css/custom/podium.css" rel="stylesheet" />
 
     <meta
       content="Manage a Draft Control draft: players, draft timer and tournament table."
@@ -56,6 +60,12 @@
       <div id="tables"></div>
     </div>
 
+    <div id="podium" class="page hidden">
+      <h2 class="podium-title">Podium</h2>
+      <div id="podium-places"></div>
+      <button id="close-podium" type="button" class="button">Back to tables</button>
+    </div>
+
     <div id="draft-timer" class="page centered hidden">
       <div id="draft-timer-settings">
         <label>
@@ -89,6 +99,7 @@
     <div id="buttons">
       <a id="open-counter" class="button hidden" href="/" target="_blank">Open counter</a>
       <button id="counter-qrcode" type="button" class="button hidden">Counter QR-Code</button>
+      <button id="show-podium" type="button" class="button hidden">Podium</button>
       <button id="toggle-voice" type="button" class="button hidden" aria-pressed="true">
         Voice on
       </button>

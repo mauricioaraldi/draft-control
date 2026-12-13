@@ -8,6 +8,7 @@
     let moveDelta = 0;
     let playerBeingEdited = null;
     let lastScreenY = null;
+    const noSleep = new NoSleep();
 
     /**
      * Default function that contains all event binds related to this module
@@ -17,6 +18,31 @@
      * @since 0.6.0
      */
     function bindEvents() {
+      /**
+       * Keeps the screen awake. Browsers only allow it after a tap, so every tap checks it
+       *
+       * @author mauricio.araldi
+       * @since 0.10.0
+       */
+      document.addEventListener('click', (ev) => {
+        if (!noSleep.isEnabled) {
+          noSleep.enable().catch(() => {});
+        }
+      });
+
+      /**
+       * Without the Wake Lock API, the screen is kept awake by a video, which stops when the
+       * phone is locked. Disabling it then lets the next tap start it again
+       *
+       * @author mauricio.araldi
+       * @since 0.10.0
+       */
+      document.addEventListener('visibilitychange', (ev) => {
+        if (document.hidden && !('wakeLock' in navigator)) {
+          noSleep.disable();
+        }
+      });
+
       /**
        * Change player life
        *

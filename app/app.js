@@ -38,6 +38,7 @@ const __dirname = path.resolve();
 app.use(express.static(__dirname + '/public'));
 app.use('/vendor/normalize', express.static(__dirname + '/node_modules/normalize.css'));
 app.use('/vendor/qrcode', express.static(__dirname + '/node_modules/qrcode-generator/dist'));
+app.use('/vendor/nosleep', express.static(__dirname + '/node_modules/nosleep.js/dist'));
 app.use(
   bodyParser.urlencoded({
     extended: true,

@@ -1,0 +1,119 @@
+#podium {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 8rem);
+  text-align: center;
+}
+
+#podium.hidden {
+  display: none;
+}
+
+.podium-title {
+  font-size: 3em;
+  margin: 0.5em 0;
+  text-shadow: 0 0 12px rgb(255 255 255 / 80%);
+}
+
+#podium-places {
+  align-items: flex-end;
+  display: flex;
+  flex: 1;
+  gap: 1rem;
+  justify-content: center;
+  width: min(100%, 900px);
+}
+
+.podium-place {
+  animation: podium-rise 900ms ease-out backwards;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  max-width: 260px;
+}
+
+.podium-name {
+  animation: podium-bounce 600ms ease-in-out infinite alternate;
+  font-size: 1.6em;
+  font-weight: bold;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 8px rgb(255 255 255 / 80%);
+}
+
+.podium-score {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.podium-step {
+  align-items: flex-start;
+  border: 2px solid #201a1c;
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 60%),
+    0 6px 20px rgb(0 0 0 / 40%);
+  color: #201a1c;
+  display: flex;
+  font-family: Belwe, Georgia, serif;
+  font-size: 3em;
+  font-weight: bold;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+.podium-place-1 .podium-step {
+  background: linear-gradient(#fff3a6, #e6b800 60%, #b8860b);
+  height: 18rem;
+}
+
+.podium-place-2 {
+  animation-delay: 300ms;
+}
+
+.podium-place-2 .podium-step {
+  background: linear-gradient(#fff, #c0c0c0 60%, #8a8a8a);
+  height: 13rem;
+}
+
+.podium-place-3 {
+  animation-delay: 600ms;
+}
+
+.podium-place-3 .podium-step {
+  background: linear-gradient(#ffd8b0, #cd7f32 60%, #8b5a2b);
+  height: 9rem;
+}
+
+#close-podium {
+  font-size: 1.1em;
+  margin: 1.5rem 0;
+  padding: 0.6em 1.5em;
+}
+
+.podium-place-1 .podium-name {
+  font-size: 2.2em;
+}
+
+@keyframes podium-rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes podium-bounce {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  to {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
