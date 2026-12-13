@@ -191,34 +191,70 @@ select {
   text-align: center;
 }
 
-#whoWonMenu,
-#menu,
-#dieMenu,
-#NoGame {
-  background-color: #fff;
-  display: none;
-  inset: 0;
-  padding: 1rem;
-  position: absolute;
+.counter-dialog {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      rgb(255 255 240 / 45%) 35%,
+      transparent 50%,
+      rgb(255 255 240 / 30%) 70%,
+      transparent 85%
+    ),
+    linear-gradient(#f3e4a2, #e6d47c 55%, #d9c56c);
+  border: 1px solid #201a1c;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%),
+    inset 0 -2px 0 rgb(120 100 50 / 50%),
+    0 8px 24px rgb(0 0 0 / 50%);
+  box-sizing: border-box;
+  color: #201a1c;
+  max-height: 90dvh;
+  padding: 1.25rem;
   text-align: center;
-  z-index: 1;
+  width: min(90vw, 420px);
 }
 
-#whoWonMenu {
-  z-index: 3;
+.counter-dialog::backdrop {
+  background-color: rgb(0 0 0 / 60%);
 }
 
-#whoWonMenu > h2,
-#dieMenu > h2,
+.counter-dialog > h2 {
+  font-size: 1.4em;
+  margin: 0 0 1rem;
+}
+
 #NoGame > h2 {
-  font-size: 2em;
-  margin: 0.67em 0;
+  margin: 0;
 }
 
-#whoWonMenu > button,
-#menu > button {
+.counter-dialog > .button {
+  background-color: #fff;
+  border: 1px solid #201a1c;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgb(120 100 50 / 50%);
+  color: #000;
+  cursor: pointer;
   display: block;
-  margin: 1rem 0;
-  padding: 1rem;
+  font: inherit;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  transition: background-color 300ms;
   width: 100%;
+}
+
+.counter-dialog > .button:hover {
+  background-color: #ddd;
+}
+
+.counter-dialog > .button:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.counter-dialog > .button.secondary {
+  background-color: transparent;
+  border-color: rgb(32 26 28 / 40%);
+  box-shadow: none;
 }

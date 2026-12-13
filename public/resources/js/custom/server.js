@@ -180,13 +180,20 @@
       drawVoiceToggle();
 
       /**
-       * Return to home screen
+       * Return to home screen, confirming first when leaving the tournament tables
        *
        * @author mauricio.fiorest
        * @since 0.9.0
        */
       document.querySelector('#home').addEventListener('click', (ev) => {
-        location.assign('/server');
+        const goHome = () => location.assign('/server');
+
+        if (document.querySelector('#tournament-table').classList.contains('hidden')) {
+          goHome();
+          return;
+        }
+
+        App.Utils.confirmPopup('Leave the tables and go back to the home screen?', goHome);
       });
 
       /**
@@ -316,8 +323,8 @@
        * @author mauricio.araldi
        * @since 0.10.0
        */
-      document.querySelector('#counter-qrcode').addEventListener('click', (ev) => {
-        showCounterQrCode();
+      document.querySelector('#counter-qrcode').addEventListener('click', async (ev) => {
+        showCounterQrCode(await getCounterUrl());
       });
 
       /**
@@ -392,14 +399,47 @@
     }
 
     /**
+     * Gets the address of the counter of this draft that other devices can open. When the page
+     * is opened as localhost, the local network address of the server is used in its place
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     *
+     * @returns {Promise<string>} The address of the counter
+     */
+    async function getCounterUrl() {
+      const counterUrl = new URL(document.querySelector('#open-counter').href);
+      const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(counterUrl.hostname);
+
+      if (!isLoopback) {
+        return counterUrl.href;
+      }
+
+      try {
+        const response = await fetch('/server/network');
+        const { address } = await response.json();
+
+        if (address) {
+          counterUrl.hostname = address;
+        }
+      } catch {
+        App.Utils.toastPopup('warning', 'Could not find the local network address');
+      }
+
+      return counterUrl.href;
+    }
+
+    /**
      * Opens a dialog with a QR-Code pointing to the counter of this draft
      *
      * @private
      * @author mauricio.araldi
      * @since 0.10.0
+     *
+     * @param {string} counterUrl Address of the counter
      */
-    function showCounterQrCode() {
-      const counterUrl = document.querySelector('#open-counter').href;
+    function showCounterQrCode(counterUrl) {
       const code = qrcode(0, 'M');
       const image = document.createElement('img');
 
@@ -677,6 +717,10 @@
     function timeIndicatorSound(time) {
       switch (time) {
         case App.Config.firstNotificationBeepTime: {
+          if (speakTimerPhrase(App.Config.thirtySecondsPhrases)) {
+            break;
+          }
+
           document.querySelector('#hi-beep-sound').play();
           setTimeout(() => {
             document.querySelector('#hi-beep-sound').pause();
@@ -687,6 +731,10 @@
         }
 
         case App.Config.secondNotificationBeepTime: {
+          if (speakTimerPhrase(App.Config.twentySecondsPhrases)) {
+            break;
+          }
+
           document.querySelector('#lo-beep-sound').play();
           setTimeout(() => {
             document.querySelector('#lo-beep-sound').pause();
@@ -703,6 +751,10 @@
         }
 
         case App.Config.thirdNotificationBeepTime: {
+          if (speakTimerPhrase(App.Config.tenSecondsPhrases)) {
+            break;
+          }
+
           document.querySelector('#lo-beep-sound').play();
           setTimeout(() => {
             document.querySelector('#lo-beep-sound').pause();
@@ -725,6 +777,20 @@
         }
         // No default
       }
+    }
+
+    /**
+     * Speaks a random phrase of the draft timer, a bit faster than the other announcements
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     *
+     * @param {string[]} phrases Phrases to pick from
+     * @returns {boolean} If the phrase is being spoken
+     */
+    function speakTimerPhrase(phrases) {
+      return App.Utils.speak(App.Utils.randomPhrase(phrases, {}), App.Config.timerVoiceRate);
     }
 
     /**

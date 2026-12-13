@@ -45,7 +45,59 @@ App = {
     minorRoundTimeMax: 5,
     secondNotificationBeepTime: 20,
     suggestedMatchesShown: 2,
+    tenSecondsPhrases: [
+      'Dez segundos! Escolhe logo essa carta',
+      'O tempo tá acabando, decide aí',
+      'Últimos segundos, larga a dúvida e pega a carta',
+      'Dez segundos. Pega a mais brilhante e reza',
+      'Acabou a moleza, dez segundos',
+      'Corre que o tempo tá voando',
+      'Quem não escolher agora vai ficar com o terreno básico',
+      'Tic tac, tic tac, dez segundos',
+      'Dez segundos! Não é hora de ler o texto da carta inteiro',
+      'Rápido, que o vizinho tá esperando o pacote',
+      'Já era pra ter escolhido, vai, vai, vai',
+      'Contagem final, dez segundos pra fazer o pick',
+    ],
     thirdNotificationBeepTime: 10,
+    thirtySecondsPhrases: [
+      'Olha o churros',
+      'Olha a pamonha',
+      'Chegou o caminhão do gás na sua rua',
+      'Foi aqui que pediram um xis?',
+      'Querem com limão e gelo?',
+      'Essas mais de mesa',
+      'Pamonhas, pamonhas, pamonhas. Pamonhas de Piracicaba',
+      'Olha o picolé! Tem de uva, de morango e de abacaxi',
+      'Compro ferro velho, geladeira velha, fogão velho',
+      'Tá passando o carro do ovo. Trinta ovos por quinze reais',
+      'Quem pediu a calabresa com catupiry?',
+      'Desce mais uma porção de fritas pra mesa sete',
+      'Atenção, dono do Gol branco, seu carro está bloqueando a garagem',
+      'Moço, aceita Pix?',
+      'Olha a água de coco geladinha',
+      'Quem deixou o feijão no fogo?',
+      'O pão de queijo acabou de sair, quentinho',
+      'Alguém viu meu guarda-chuva?',
+    ],
+    timerVoiceRate: 1.2,
+    twentySecondsPhrases: [
+      'Vinte emrabar',
+      'Vinte trazer mais terrenos',
+      'Vinte pontos de vida',
+      'Vinte avisar que o tempo tá acabando',
+      'Vinte buscar pra jogar',
+      'Vinte cobrar aquele Pix',
+      'Vinte dizer que esse pick tá errado',
+      'Vinte entregar um booster novinho',
+      'Vinte devolver o terreno que você esqueceu',
+      'Vinte salvar desse draft',
+      'Vinte vender um consórcio',
+      'Vinte contar um segredo: ninguém entendeu esse deck',
+      'Vinte dar um abraço, que esse draft tá difícil',
+      'Vinte lembrar que mana screw não é desculpa',
+      'Vinte pedir pra passar as cartas logo',
+    ],
     voiceLang: 'pt-BR',
     voiceRate: 1,
   },
@@ -293,21 +345,25 @@ App = {
      * @since 0.10.0
      *
      * @param {string} text Text to be spoken
+     * @param {number} [rate] Speed of the voice, App.Config.voiceRate when not given
+     * @returns {boolean} If the text is being spoken
      */
-    speak(text) {
+    speak(text, rate = App.Config.voiceRate) {
       if (!App.Utils.isVoiceEnabled() || !App.Utils.checkVoices()) {
-        return;
+        return false;
       }
 
-      const { voiceLang, voiceRate } = App.Config;
+      const { voiceLang } = App.Config;
       const voices = speechSynthesis.getVoices();
       const utterance = new SpeechSynthesisUtterance(text);
 
       utterance.lang = voiceLang;
-      utterance.rate = voiceRate;
+      utterance.rate = rate;
       utterance.voice = App.Utils.findVoice(voices, voiceLang);
 
       speechSynthesis.speak(utterance);
+
+      return true;
     },
 
     /**
@@ -330,7 +386,7 @@ App = {
     },
 
     /**
-     * Shows an element, even if it is hidden by CSS
+     * Shows an element, even if it is hidden by CSS. Dialogs are opened as modals
      *
      * @author mauricio.araldi
      * @since 0.10.0
@@ -338,6 +394,14 @@ App = {
      * @param {HTMLElement} element Element to be shown
      */
     show(element) {
+      if (element instanceof HTMLDialogElement) {
+        if (!element.open) {
+          element.showModal();
+        }
+
+        return;
+      }
+
       element.style.display = '';
 
       if (getComputedStyle(element).display === 'none') {
@@ -354,6 +418,11 @@ App = {
      * @param {HTMLElement} element Element to be hidden
      */
     hide(element) {
+      if (element instanceof HTMLDialogElement) {
+        element.close();
+        return;
+      }
+
       element.style.display = 'none';
     },
 
@@ -366,7 +435,12 @@ App = {
      * @param {HTMLElement} element Element to be toggled
      */
     toggle(element) {
-      if (getComputedStyle(element).display === 'none') {
+      const isHidden =
+        element instanceof HTMLDialogElement
+          ? !element.open
+          : getComputedStyle(element).display === 'none';
+
+      if (isHidden) {
         App.Utils.show(element);
       } else {
         App.Utils.hide(element);

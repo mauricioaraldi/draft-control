@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Router } from 'express';
 import Draft from '../Draft.js';
+import getLanAddress from '../network.js';
 
 const __dirname = path.resolve();
 
 /**
- * Server Route, serves the draft home at `/server/` and a draft's page at `/server/?id=<draft id>`.
+ * Server Route, serves the draft home at `/server/`, a draft's page at `/server/?id=<draft id>`
+ * and the local network address of the machine at `/server/network`.
  *
  * @author mauricio.araldi
  * @since 0.8.0
@@ -15,6 +17,10 @@ const __dirname = path.resolve();
  */
 export default function createServerRouter() {
   const router = new Router();
+
+  router.get('/network', (request, response) => {
+    response.json({ address: getLanAddress() });
+  });
 
   router.get('/', (request, response) => {
     const { id } = request.query;

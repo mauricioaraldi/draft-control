@@ -39,25 +39,26 @@
       <button id="openDieMenu" type="button" aria-label="Roll a die" title="Roll a die">D</button>
     </header>
 
-    <div id="menu">
+    <dialog id="menu" class="counter-dialog">
+      <h2>Menu</h2>
       <button id="endGame" type="button" class="button">End game</button>
       <button id="reset" type="button" class="button">Reset</button>
-      <button id="closeMenu" type="button" class="button">Close</button>
-    </div>
+      <button id="closeMenu" type="button" class="button secondary">Close</button>
+    </dialog>
 
-    <div id="dieMenu">
+    <dialog id="dieMenu" class="counter-dialog">
       <h2>Sides</h2>
       <button type="button" class="button">10</button>
       <button type="button" class="button">20</button>
-    </div>
+    </dialog>
 
-    <div id="NoGame">
+    <dialog id="NoGame" class="counter-dialog">
       <h2>No games currently available. Please create or load a game from the server menu.</h2>
-    </div>
+    </dialog>
 
-    <div id="whoWonMenu">
+    <dialog id="whoWonMenu" class="counter-dialog">
       <h2>Who won?</h2>
-    </div>
+    </dialog>
 
     <div id="hpContainer">
       <span id="playerOneHp" class="hp" data-player-position="1">20</span>

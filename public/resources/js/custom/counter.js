@@ -63,6 +63,30 @@
       });
 
       /**
+       * Closes the menus when clicking outside of them
+       *
+       * @author mauricio.araldi
+       * @since 0.10.0
+       */
+      document.querySelectorAll('#menu, #dieMenu').forEach((dialog) => {
+        dialog.addEventListener('click', (ev) => {
+          if (ev.target === dialog && isOutside(dialog, ev)) {
+            dialog.close();
+          }
+        });
+      });
+
+      /**
+       * Keeps the no game warning open, as there is nothing to do without a game
+       *
+       * @author mauricio.araldi
+       * @since 0.10.0
+       */
+      document.querySelector('#NoGame').addEventListener('cancel', (ev) => {
+        ev.preventDefault();
+      });
+
+      /**
        * Whenever mouse goes down on HP, change its key state
        *
        * @author mauricio.araldi
@@ -212,6 +236,9 @@
         buttonOne.textContent = playerOne;
         buttonTwo.textContent = playerTwo;
         cancelButton.textContent = 'Cancel';
+        buttonOne.className = 'button';
+        buttonTwo.className = 'button';
+        cancelButton.className = 'button secondary';
 
         if (playerOne === playerTwo) {
           App.Utils.errorPopup('Both players must be different');
@@ -227,7 +254,7 @@
             winner: playerOne,
             loser: playerTwo,
           });
-          document.querySelector('#reset').click();
+          resetGame();
           cancelButton.click();
         });
 
@@ -236,7 +263,7 @@
             winner: playerTwo,
             loser: playerOne,
           });
-          document.querySelector('#reset').click();
+          resetGame();
           cancelButton.click();
         });
 
@@ -248,18 +275,13 @@
       });
 
       /**
-       * Resets the game
+       * Resets the game, after the player confirms it
        *
        * @author mauricio.araldi
        * @since  0.6.0
        */
       document.querySelector('#reset').addEventListener('click', (ev) => {
-        document.querySelectorAll('.hp').forEach((hp) => {
-          hp.textContent = 20;
-        });
-        document.querySelectorAll('.history > div').forEach((history) => history.replaceChildren());
-        App.Sockets.counter.getPlayers();
-        document.querySelector('#openMenu').click();
+        App.Utils.confirmPopup('Reset the game? Life totals and history will be lost.', resetGame);
       });
 
       /**
@@ -297,6 +319,39 @@
      * @since 0.6.0
      */
     function init() {}
+
+    /**
+     * Resets the life totals and history of both players and closes the menu
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     */
+    function resetGame() {
+      document.querySelectorAll('.hp').forEach((hp) => {
+        hp.textContent = 20;
+      });
+      document.querySelectorAll('.history > div').forEach((history) => history.replaceChildren());
+      App.Sockets.counter.getPlayers();
+      App.Utils.hide(document.querySelector('#menu'));
+    }
+
+    /**
+     * Tells if a click happened outside of the box of an element, like on a dialog backdrop
+     *
+     * @private
+     * @author mauricio.araldi
+     * @since 0.10.0
+     *
+     * @param {HTMLElement} element Element to be checked
+     * @param {MouseEvent} ev The click event
+     * @returns {boolean} If the click was outside of the element
+     */
+    function isOutside(element, ev) {
+      const { top, right, bottom, left } = element.getBoundingClientRect();
+
+      return ev.clientX < left || ev.clientX > right || ev.clientY < top || ev.clientY > bottom;
+    }
 
     /**
      * Adds to the HP of a player
